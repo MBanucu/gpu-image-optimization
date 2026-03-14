@@ -11,11 +11,26 @@
     utils.lib.eachDefaultSystem (system:
       let
         overlays = [ (import rust-overlay) ];
-        pkgs = import nixpkgs { inherit system overlays; };
+        pkgs = import nixpkgs {
+          inherit system overlays;
+          config = { allowUnfree = true; };
+        };
         
         # Define the rust toolchain (stable, but you can swap to nightly if needed)
         rustToolchain = pkgs.rust-bin.stable.latest.default.override {
           extensions = [ "rust-src" "rust-analyzer" "clippy" ];
+        };
+        
+        # Define VS Code with the WGSL and Nix extensions
+        my-vscode = pkgs.vscode-with-extensions.override {
+          vscodeExtensions = with pkgs.vscode-extensions; [
+            # Standard WGSL extension from nixpkgs
+            wgsl-analyzer.wgsl-analyzer
+            # Nix IDE extension
+            jnoortheen.nix-ide
+            # You can also add rust-analyzer if not already globally installed
+            rust-lang.rust-analyzer
+          ];
         };
       in
       {
@@ -34,13 +49,18 @@
             # Even though OxiMedia is pure Rust, 
             # some image-processing crates use system optimizations.
             stdenv.cc
-
+            # Nix development tools
+            nil          # Language Server for Nix
+            nixpkgs-fmt  # Formatter for Nix
+            wgsl-analyzer
+            my-vscode  # Add the wrapped VS Code to your shell environment
             bashInteractive
           ];
 
           shellHook = ''
             echo "🦀 OxiMedia development shell loaded!"
             echo "Rust version: $(rustc --version)"
+            echo "Type 'code .' to start VS Code with WGSL support"
           '';
 
           # Required for rust-analyzer to find the standard library source

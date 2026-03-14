@@ -13,6 +13,7 @@ mod bench;
 use image_utils::load_jpeg_as_rgba;
 use pipeline::setup_pipeline;
 use bench::run_benchmark;
+use wgpu::util::DeviceExt;
 
 fn main() {
     let args = Args::parse();
@@ -97,6 +98,11 @@ fn main() {
         let loaded = load_jpeg_as_rgba(input_path);
         let width = loaded.width;
         let height = loaded.height;
+        let input_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some("Input"),
+            contents: &loaded.rgba,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_WRITE,
+        });
         for &scale in scales {
             let target_w = (width as f32 * scale) as u32;
             let target_h = (height as f32 * scale) as u32;
@@ -108,7 +114,7 @@ fn main() {
                 &device,
                 &queue,
                 &pipeline_setup.pipeline,
-                &loaded.rgba,
+                &input_buffer,
                 width,
                 height,
                 target_w,

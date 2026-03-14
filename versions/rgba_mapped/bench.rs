@@ -8,7 +8,7 @@ pub fn run_benchmark(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     pipeline: &ComputePipeline,
-    input_rgba: &[u8],
+    input_buffer: &wgpu::Buffer,
     width: usize,
     height: usize,
     target_w: u32,
@@ -17,11 +17,7 @@ pub fn run_benchmark(
     scale: f32,
     output_buffer: &wgpu::Buffer,
 ) {
-    let input_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: Some("Input"),
-        contents: input_rgba,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_WRITE,
-    });
+    // input_buffer is now created in main and passed in
     let output_bytes = (target_w * target_h * 4) as u64;
     let mut total_duration = Duration::ZERO;
     for i in 0..iterations {

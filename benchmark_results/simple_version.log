@@ -24,3 +24,7 @@ Scaling 6000x8000 -> 1500x2000 (Scale: 0.25, Iterations: 3)
   Iteration 3: 7.192644ms
 Average GPU Execution (3 iterations): 19.240102ms
 Scale: 0.25, Iterations: 3, Avg Time: 19.240102ms
+Scale: 0.50, Iterations: 1, Avg Time: 62.795315ms
+Scale: 0.50, Iterations: 1, Avg Time: 66.911162ms
+Scale: 0.50, Iterations: 5, Avg Time: 32.562296ms
+Scale: 0.50, Iterations: 5, Avg Time: 31.64337ms

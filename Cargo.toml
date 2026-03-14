@@ -1,0 +1,15 @@
+[package]
+name = "oximedia-image-tool"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "bench_gpu_ultimate_v2"
+path = "exploration/bench_gpu_ultimate_v2.rs"
+
+[dependencies]
+image = "0.25"
+wgpu = "24.0"
+pollster = "0.4"
+bytemuck = { version = "1.21", features = ["derive"] }
+zune-jpeg = "0.5.13"

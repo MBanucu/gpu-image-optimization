@@ -26,6 +26,7 @@ benchmark_results/*.log
 res_gpu_ultimate_v2_rgba.png
 res_gpu_ultimate_v2_rgba_mapped.png
 res_gpu_ultimate_v2_rgba_mapped_*.png
+res_gpu_ultimate_v2_tmu_*.png
 
 # Pipeline cache
 shader_cache.bin

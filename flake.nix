@@ -20,18 +20,6 @@
         rustToolchain = pkgs.rust-bin.stable.latest.default.override {
           extensions = [ "rust-src" "rust-analyzer" "clippy" ];
         };
-        
-        # Define VS Code with the WGSL and Nix extensions
-        my-vscode = pkgs.vscode-with-extensions.override {
-          vscodeExtensions = with pkgs.vscode-extensions; [
-            # Standard WGSL extension from nixpkgs
-            wgsl-analyzer.wgsl-analyzer
-            # Nix IDE extension
-            jnoortheen.nix-ide
-            # You can also add rust-analyzer if not already globally installed
-            rust-lang.rust-analyzer
-          ];
-        };
       in
       {
         devShells.default = pkgs.mkShell {
@@ -53,7 +41,6 @@
             nil          # Language Server for Nix
             nixpkgs-fmt  # Formatter for Nix
             wgsl-analyzer
-            my-vscode  # Add the wrapped VS Code to your shell environment
             bashInteractive
           ];
 

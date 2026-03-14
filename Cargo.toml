@@ -11,6 +11,14 @@ path = "exploration/bench_gpu_ultimate_v2.rs"
 name = "bench_gpu_simple_v2"
 path = "versions/simplified/bench_gpu_ultimate_v2.rs"
 
+[[bin]]
+name = "bench_gpu_ultimate_v2_rgba"
+path = "versions/rgba/bench_gpu_ultimate_v2.rs"
+
+[[bin]]
+name = "bench_gpu_ultimate_v2_rgba_mapped"
+path = "versions/rgba_mapped/bench_gpu_ultimate_v2.rs"
+
 [dependencies]
 image = "0.25"
 wgpu = "24.0"

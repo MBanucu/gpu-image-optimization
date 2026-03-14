@@ -10,8 +10,8 @@ fn main() {
     let scale: f32 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(0.5);
     let iterations: u32 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1);
 
-    let input_path = "input.jpg";
-    let encoded_data = fs::read(input_path).unwrap();
+    let input_path = args.get(3).map(|s| s.as_str()).unwrap_or("input.jpg");
+    let encoded_data = fs::read(input_path).unwrap_or_else(|_| panic!("Failed to read input file: {}", input_path));
 
     let mut decoder = zune_jpeg::JpegDecoder::new(std::io::Cursor::new(&encoded_data));
     decoder.decode_headers().unwrap();

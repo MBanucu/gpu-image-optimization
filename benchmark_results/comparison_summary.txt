@@ -1,0 +1,14 @@
+=== Algorithm Version Comparison ===
+=== Algorithm Version Comparison ===
+
+Original Version (4 pixels per worker):
+Average GPU Execution (5 iterations): 30.683307ms
+Average GPU Execution (3 iterations): 20.196304ms
+Average GPU Execution (3 iterations): 23.730186ms
+Average GPU Execution (3 iterations): 20.397181ms
+
+Simplified Version (1 pixel per worker):
+Scale: 0.50, Iterations: 5, Avg Time: 27.431005ms
+Scale: 0.25, Iterations: 3, Avg Time: 15.654785ms
+Scale: 0.25, Iterations: 3, Avg Time: 17.569811ms
+Scale: 0.25, Iterations: 3, Avg Time: 19.240102ms

@@ -1,0 +1,26 @@
+Scaling 6000x8000 -> 3000x4000 (Scale: 0.50, Iterations: 5)
+  Iteration 1: 52.922279ms
+  Iteration 2: 21.047565ms
+  Iteration 3: 18.299138ms
+  Iteration 4: 22.336942ms
+  Iteration 5: 22.549102ms
+Average GPU Execution (5 iterations): 27.431005ms
+Scale: 0.50, Iterations: 5, Avg Time: 27.431005ms
+Scaling 6000x8000 -> 1500x2000 (Scale: 0.25, Iterations: 3)
+  Iteration 1: 30.925379ms
+  Iteration 2: 9.852848ms
+  Iteration 3: 6.186128ms
+Average GPU Execution (3 iterations): 15.654785ms
+Scale: 0.25, Iterations: 3, Avg Time: 15.654785ms
+Scaling 6000x8000 -> 1500x2000 (Scale: 0.25, Iterations: 3)
+  Iteration 1: 37.64759ms
+  Iteration 2: 6.59282ms
+  Iteration 3: 8.469024ms
+Average GPU Execution (3 iterations): 17.569811ms
+Scale: 0.25, Iterations: 3, Avg Time: 17.569811ms
+Scaling 6000x8000 -> 1500x2000 (Scale: 0.25, Iterations: 3)
+  Iteration 1: 39.943197ms
+  Iteration 2: 10.584465ms
+  Iteration 3: 7.192644ms
+Average GPU Execution (3 iterations): 19.240102ms
+Scale: 0.25, Iterations: 3, Avg Time: 19.240102ms

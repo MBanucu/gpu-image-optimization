@@ -57,14 +57,23 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 
     let byte_offset = (y * params.dst_w + x) * 3u;
     let word_idx = byte_offset / 4u;
-    let bit_offset = byte_offset % 4u;
+    let bit_offset = (byte_offset % 4u) * 8u;
     
     if (bit_offset == 0u) {
-        output_data[word_idx] = r | (g << 8u) | (b << 16u);
+        output_data[word_idx] &= 0xFF000000;
+        output_data[word_idx] |= r | (g << 8u) | (b << 16u);
     } else if (bit_offset == 8u) {
-        output_data[word_idx] = (g << 8u) | (b << 16u) | (r << 24u);
-    } else { // bit_offset == 16u
-        output_data[word_idx] = (b << 16u) | (r << 24u);
-        output_data[word_idx + 1] = g;
+        output_data[word_idx] &= 0x000000FF;
+        output_data[word_idx] |= (r << 8u) | (g << 16u) | (b << 24u);
+    } else if (bit_offset == 16u) {
+        output_data[word_idx] &= 0x0000FFFF;
+        output_data[word_idx] |= (r << 16u) | (g << 24u);
+        output_data[word_idx + 1] &= 0xFFFFFF00;
+        output_data[word_idx + 1] |= b;
+    } else { // bit_offset == 24u
+        output_data[word_idx] &= 0x00FFFFFF;
+        output_data[word_idx] |= (r << 24u);
+        output_data[word_idx + 1] &= 0xFFFF0000;
+        output_data[word_idx + 1] |= g | (b << 8u);
     }
 }

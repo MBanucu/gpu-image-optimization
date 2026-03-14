@@ -53,11 +53,11 @@ fn main() {
     .unwrap();
 
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: None,
+        label: Some("scale_shader_ultimate"),
         source: wgpu::ShaderSource::Wgsl(SCALE_SHADER_ULTIMATE.into()),
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: None,
+        label: Some("scale_pipeline"),
         layout: None,
         module: &shader,
         entry_point: Some("main"),

@@ -1,16 +1,34 @@
 // RGBA version with mapped_at_creation input buffer (forked from rgba)
 use image::{ImageBuffer, RgbaImage};
+
 use std::fs;
 use std::time::Instant;
 use wgpu::util::DeviceExt;
+use clap::Parser;
 mod gpu;
 use gpu::{Params, SCALE_SHADER_ULTIMATE};
 
+#[derive(Parser, Debug)]
+#[command(author, version, about, long_about = None)]
+struct Args {
+    /// Scale factor (e.g. 0.5)
+    #[arg(short, long, default_value_t = 0.5)]
+    scale: f32,
+
+    /// Number of iterations
+    #[arg(short, long, default_value_t = 1)]
+    iterations: u32,
+
+    /// Input JPEG file
+    #[arg(short, long, default_value = "input.jpg")]
+    input: String,
+}
+
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let scale: f32 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(0.5);
-    let iterations: u32 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(1);
-    let input_path = args.get(3).map(|s| s.as_str()).unwrap_or("input.jpg");
+    let args = Args::parse();
+    let scale = args.scale;
+    let iterations = args.iterations;
+    let input_path = &args.input;
     let encoded_data = fs::read(input_path).unwrap_or_else(|_| panic!("Failed to read input file: {}", input_path));
 
     let mut decoder = zune_jpeg::JpegDecoder::new(std::io::Cursor::new(&encoded_data));

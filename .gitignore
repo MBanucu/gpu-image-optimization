@@ -17,6 +17,19 @@ target
 # Contains mutation testing data
 **/mutants.out*/
 
+# Benchmark results
+benchmark_results/*.log
+
+# Input images
+input_small.jpg
+
+# Output images from GPU benchmarks
+res_gpu_ultimate_v2_rgba.png
+res_gpu_ultimate_v2_rgba_mapped.png
+
+# Pipeline cache
+shader_cache.bin
+
 # RustRover
 #  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
 #  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore

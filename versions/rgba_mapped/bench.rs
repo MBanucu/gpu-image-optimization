@@ -17,19 +17,12 @@ pub fn run_benchmark(
     iterations: u32,
     scale: f32,
 ) {
-    let input_size = (width * height * 4) as u64;
-    let input_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+    let _input_size = (width * height * 4) as u64;
+    let input_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("Input"),
-        size: input_size,
+        contents: input_rgba,
         usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_WRITE,
-        mapped_at_creation: true,
     });
-    {
-        let mut mapping = input_buffer.slice(..).get_mapped_range_mut();
-        mapping.copy_from_slice(input_rgba);
-    }
-    input_buffer.unmap();
-
     let output_bytes = (target_w * target_h * 4) as u64;
     let output_buffer_size = (output_bytes + 12) & !3;
     let output_buffer = device.create_buffer(&wgpu::BufferDescriptor {

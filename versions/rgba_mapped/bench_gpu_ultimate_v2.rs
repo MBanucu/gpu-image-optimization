@@ -18,11 +18,7 @@ fn main() {
     let args = Args::parse();
     let scales = &args.scale;
     let iterations = args.iterations;
-    let input_path = &args.input;
-
-    let loaded = load_jpeg_as_rgba(input_path);
-    let width = loaded.width;
-    let height = loaded.height;
+    let input_files = &args.input;
 
     let instance = wgpu::Instance::default();
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
@@ -74,26 +70,31 @@ fn main() {
     });
     let pipeline_setup = setup_pipeline(&device, &shader, initial_data.as_deref());
 
-    for &scale in scales {
-        let target_w = (width as f32 * scale) as u32;
-        let target_h = (height as f32 * scale) as u32;
-        println!(
-            "Scaling {}x{} -> {}x{} (Scale: {:.2}, Iterations: {})",
-            width, height, target_w, target_h, scale, iterations
-        );
-        run_benchmark(
-            &device,
-            &queue,
-            &pipeline_setup.pipeline,
-            &pipeline_setup.pipeline_cache,
-            &loaded.rgba,
-            width,
-            height,
-            target_w,
-            target_h,
-            iterations,
-            cache_path,
-            scale,
-        );
+    for input_path in input_files {
+        let loaded = load_jpeg_as_rgba(input_path);
+        let width = loaded.width;
+        let height = loaded.height;
+        for &scale in scales {
+            let target_w = (width as f32 * scale) as u32;
+            let target_h = (height as f32 * scale) as u32;
+            println!(
+                "Scaling {}x{} -> {}x{} (Scale: {:.2}, Iterations: {}) for file {}",
+                width, height, target_w, target_h, scale, iterations, input_path
+            );
+            run_benchmark(
+                &device,
+                &queue,
+                &pipeline_setup.pipeline,
+                &pipeline_setup.pipeline_cache,
+                &loaded.rgba,
+                width,
+                height,
+                target_w,
+                target_h,
+                iterations,
+                cache_path,
+                scale,
+            );
+        }
     }
 }

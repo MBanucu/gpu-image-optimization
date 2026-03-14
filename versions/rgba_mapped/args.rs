@@ -11,7 +11,7 @@ pub struct Args {
     #[arg(short, long, default_value_t = 1)]
     pub iterations: u32,
 
-    /// Input JPEG file
-    #[arg(short, long, default_value = "input.jpg")]
-    pub input: String,
+    /// Input JPEG files (e.g. --input a.jpg --input b.jpg)
+    #[arg(short, long, num_args = 1.., value_delimiter = ' ', default_values_t = vec![String::from("input.jpg")])]
+    pub input: Vec<String>,
 }

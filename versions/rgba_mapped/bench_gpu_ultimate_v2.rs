@@ -85,16 +85,19 @@ fn main() {
                 &device,
                 &queue,
                 &pipeline_setup.pipeline,
-                &pipeline_setup.pipeline_cache,
                 &loaded.rgba,
                 width,
                 height,
                 target_w,
                 target_h,
                 iterations,
-                cache_path,
                 scale,
             );
         }
+    }
+    // Save pipeline cache only once at the end
+    if let Some(data) = pipeline_setup.pipeline_cache.get_data() {
+        std::fs::write(cache_path, data).expect("Failed to write pipeline cache to disk");
+        println!("Pipeline cache saved to {}", cache_path);
     }
 }

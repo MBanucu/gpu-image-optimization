@@ -9,14 +9,12 @@ pub fn run_benchmark(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     pipeline: &ComputePipeline,
-    pipeline_cache: &wgpu::PipelineCache,
     input_rgba: &[u8],
     width: usize,
     height: usize,
     target_w: u32,
     target_h: u32,
     iterations: u32,
-    cache_path: &str,
     scale: f32,
 ) {
     let input_size = (width * height * 4) as u64;
@@ -107,10 +105,6 @@ pub fn run_benchmark(
         "Average GPU Execution ({} iterations): {:?}",
         iterations, avg_duration
     );
-    if let Some(data) = pipeline_cache.get_data() {
-        std::fs::write(cache_path, data).expect("Failed to write pipeline cache to disk");
-        println!("Pipeline cache saved to {}", cache_path);
-    }
     let _ = fs::create_dir_all("benchmark_results");
     let mut log_file = fs::OpenOptions::new()
         .create(true)

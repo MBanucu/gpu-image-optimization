@@ -17,7 +17,6 @@ pub fn run_benchmark(
     iterations: u32,
     scale: f32,
 ) {
-    let _input_size = (width * height * 4) as u64;
     let input_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("Input"),
         contents: input_rgba,

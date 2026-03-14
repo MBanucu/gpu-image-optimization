@@ -70,6 +70,29 @@ fn main() {
     });
     let pipeline_setup = setup_pipeline(&device, &shader, initial_data.as_deref());
 
+    // Find the largest needed output buffer size
+    let mut max_output_bytes = 0u64;
+    for input_path in input_files {
+        let loaded = load_jpeg_as_rgba(input_path);
+        let width = loaded.width;
+        let height = loaded.height;
+        for &scale in scales {
+            let target_w = (width as f32 * scale) as u32;
+            let target_h = (height as f32 * scale) as u32;
+            let output_bytes = (target_w as u64) * (target_h as u64) * 4;
+            if output_bytes > max_output_bytes {
+                max_output_bytes = output_bytes;
+            }
+        }
+    }
+    let output_buffer_size = (max_output_bytes + 12) & !3;
+    let output_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("GlobalOutput"),
+        size: output_buffer_size,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+
     for input_path in input_files {
         let loaded = load_jpeg_as_rgba(input_path);
         let width = loaded.width;
@@ -92,6 +115,7 @@ fn main() {
                 target_h,
                 iterations,
                 scale,
+                &output_buffer,
             );
         }
     }

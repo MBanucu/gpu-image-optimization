@@ -1,7 +1,6 @@
 use wgpu::ComputePipeline;
 use wgpu::util::DeviceExt;
 use crate::gpu::Params;
-use std::fs;
 use image::{RgbaImage, ImageBuffer};
 use std::time::{Duration, Instant};
 
@@ -16,6 +15,7 @@ pub fn run_benchmark(
     target_h: u32,
     iterations: u32,
     scale: f32,
+    output_buffer: &wgpu::Buffer,
 ) {
     let input_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("Input"),
@@ -23,30 +23,20 @@ pub fn run_benchmark(
         usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_WRITE,
     });
     let output_bytes = (target_w * target_h * 4) as u64;
-    let output_buffer_size = (output_bytes + 12) & !3;
-    let output_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("Output"),
-        size: output_buffer_size,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_READ,
-        mapped_at_creation: false,
-    });
-
-    let params = Params {
-        src_w: width as u32,
-        src_h: height as u32,
-        dst_w: target_w,
-        dst_h: target_h,
-    };
-    let param_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
-        label: None,
-        contents: bytemuck::bytes_of(&params),
-        usage: wgpu::BufferUsages::UNIFORM,
-    });
-
-    let bind_group = crate::pipeline::create_bind_group(device, pipeline, &input_buffer, &output_buffer, &param_buffer);
-
     let mut total_duration = Duration::ZERO;
     for i in 0..iterations {
+        let params = Params {
+            src_w: width as u32,
+            src_h: height as u32,
+            dst_w: target_w,
+            dst_h: target_h,
+        };
+        let param_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: None,
+            contents: bytemuck::bytes_of(&params),
+            usage: wgpu::BufferUsages::UNIFORM,
+        });
+        let bind_group = crate::pipeline::create_bind_group(device, pipeline, &input_buffer, output_buffer, &param_buffer);
         let t0 = Instant::now();
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
         let t1 = Instant::now();
@@ -88,17 +78,29 @@ pub fn run_benchmark(
             "Iteration {}: total={:?} encoder={:?} compute_pass={:?} finish={:?} submit={:?} map_async={:?} poll={:?} read={:?}",
             i + 1, total, d_encoder, d_compute, d_finish, d_submit, d_map_async, d_poll, d_read
         );
-        if i < iterations - 1 {
-            output_buffer.unmap();
+        // Save the output image for each iteration
+        {
+            let result_range = output_buffer.slice(..).get_mapped_range();
+            let result_data = result_range.to_vec();
+            let img: RgbaImage = ImageBuffer::from_raw(
+                target_w as u32,
+                target_h as u32,
+                result_data[0..output_bytes as usize].to_vec(),
+            )
+            .unwrap();
+            img.save(format!("res_gpu_ultimate_v2_rgba_mapped_{:.2}_iter{}.png", scale, i + 1)).unwrap();
+            // result_range is dropped here
         }
+        // Always unmap after each use to avoid mapped buffer reuse panics
+        output_buffer.unmap();
     }
     let avg_duration = total_duration / iterations;
     println!(
         "Average GPU Execution ({} iterations): {:?}",
         iterations, avg_duration
     );
-    let _ = fs::create_dir_all("benchmark_results");
-    let mut log_file = fs::OpenOptions::new()
+    let _ = std::fs::create_dir_all("benchmark_results");
+    let mut log_file = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open("benchmark_results/rgba_mapped_version.log")
@@ -108,13 +110,4 @@ pub fn run_benchmark(
         "Scale: {:.2}, Iterations: {}, Avg Time: {:?}", 
         scale, iterations, avg_duration)
         .unwrap();
-    let result_range = output_buffer.slice(..).get_mapped_range();
-    let result_data = result_range.to_vec();
-    let img: RgbaImage = ImageBuffer::from_raw(
-        target_w as u32,
-        target_h as u32,
-        result_data[0..output_bytes as usize].to_vec(),
-    )
-    .unwrap();
-    img.save(format!("res_gpu_ultimate_v2_rgba_mapped_{:.2}.png", scale)).unwrap();
 }

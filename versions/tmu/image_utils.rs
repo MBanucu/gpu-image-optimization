@@ -1,3 +1,15 @@
+pub struct JpegHeader {
+    pub width: usize,
+    pub height: usize,
+}
+
+pub fn load_jpeg_header(input_path: &str) -> JpegHeader {
+    let encoded_data = fs::read(input_path).unwrap_or_else(|_| panic!("Failed to read input file: {}", input_path));
+    let mut decoder = JpegDecoder::new(std::io::Cursor::new(&encoded_data));
+    decoder.decode_headers().unwrap();
+    let (width, height) = decoder.dimensions().unwrap();
+    JpegHeader { width: width as usize, height: height as usize }
+}
 use std::fs;
 use zune_jpeg::JpegDecoder;
 

@@ -25,8 +25,16 @@ fn main() {
     .unwrap();
 
     let mut required_features = wgpu::Features::empty();
+    let mappable_available = adapter.features().contains(wgpu::Features::MAPPABLE_PRIMARY_BUFFERS);
     let pipeline_cache_available = adapter.features().contains(wgpu::Features::PIPELINE_CACHE);
+    println!("MAPPABLE_PRIMARY_BUFFERS available: {}", mappable_available);
     println!("PIPELINE_CACHE available: {}", pipeline_cache_available);
+    if mappable_available {
+        required_features |= wgpu::Features::MAPPABLE_PRIMARY_BUFFERS;
+        println!("MAPPABLE_PRIMARY_BUFFERS enabled in required_features");
+    } else {
+        println!("MAPPABLE_PRIMARY_BUFFERS NOT enabled");
+    }
     if pipeline_cache_available {
         required_features |= wgpu::Features::PIPELINE_CACHE;
         println!("PIPELINE_CACHE enabled in required_features");
@@ -76,18 +84,11 @@ fn main() {
         }
     }
     let output_buffer_size = (max_output_bytes + 12) & !3;
-    // Buffer for compute shader output (STORAGE | COPY_SRC)
-    let storage_output_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("StorageOutput"),
+    // Single buffer for compute shader output and CPU readback (STORAGE | MAP_READ)
+    let output_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("OutputBuffer"),
         size: output_buffer_size,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
-        mapped_at_creation: false,
-    });
-    // Buffer for CPU readback (MAP_READ | COPY_DST)
-    let readback_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("ReadbackOutput"),
-        size: output_buffer_size,
-        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
     });
 
@@ -165,8 +166,7 @@ fn main() {
                 target_h,
                 iterations,
                 scale,
-                &storage_output_buffer,
-                &readback_buffer,
+                &output_buffer,
             );
         }
     }

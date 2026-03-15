@@ -16,8 +16,7 @@ pub fn run_benchmark(
     target_h: u32,
     iterations: u32,
     scale: f32,
-    storage_output_buffer: &wgpu::Buffer,
-    readback_buffer: &wgpu::Buffer,
+    output_buffer: &wgpu::Buffer,
 ) {
     let output_bytes = (target_w * target_h * 4) as u64;
     let mut total_duration = Duration::ZERO;
@@ -34,7 +33,7 @@ pub fn run_benchmark(
             usage: wgpu::BufferUsages::UNIFORM,
         });
         let bind_group = crate::pipeline::create_bind_group(
-            device, pipeline, input_texture_view, sampler, storage_output_buffer, &param_buffer
+            device, pipeline, input_texture_view, sampler, output_buffer, &param_buffer
         );
         let t0 = Instant::now();
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: None });
@@ -48,21 +47,13 @@ pub fn run_benchmark(
             cpass.set_bind_group(0, &bind_group, &[]);
             cpass.dispatch_workgroups((target_w + 15) / 16, (target_h + 15) / 16, 1);
         }
-        // Copy from storage_output_buffer to readback_buffer
-        encoder.copy_buffer_to_buffer(
-            storage_output_buffer,
-            0,
-            readback_buffer,
-            0,
-            output_bytes,
-        );
         let t2 = Instant::now();
         let t2a = Instant::now();
         let finished_cmd = encoder.finish();
         let t2b = Instant::now();
         queue.submit(Some(finished_cmd));
         let t3 = Instant::now();
-        let output_slice = readback_buffer.slice(..);
+        let output_slice = output_buffer.slice(..);
         output_slice.map_async(wgpu::MapMode::Read, |_| {});
         let t4 = Instant::now();
         device.poll(wgpu::Maintain::Wait);
@@ -87,7 +78,7 @@ pub fn run_benchmark(
         );
         // Save the output image for each iteration
         {
-            let result_range = readback_buffer.slice(..).get_mapped_range();
+            let result_range = output_buffer.slice(..).get_mapped_range();
             let result_data = result_range.to_vec();
             let img: RgbaImage = ImageBuffer::from_raw(
                 target_w as u32,
@@ -97,7 +88,7 @@ pub fn run_benchmark(
             .unwrap();
             img.save(format!("res_gpu_ultimate_v2_tmu_{:.2}_iter{}.png", scale, i + 1)).unwrap();
         }
-        readback_buffer.unmap();
+        output_buffer.unmap();
     }
     let avg_duration = total_duration / iterations;
     println!(

@@ -100,6 +100,9 @@ fn main() {
         ..Default::default()
     });
 
+    let mut current_tex_size: Option<wgpu::Extent3d> = None;
+    let mut input_texture: Option<wgpu::Texture> = None;
+    let mut input_view: Option<wgpu::TextureView> = None;
     for input_path in input_files {
         let loaded = load_jpeg_as_rgba(input_path);
         let width = loaded.width;
@@ -109,19 +112,28 @@ fn main() {
             height: height as u32,
             depth_or_array_layers: 1,
         };
-        let input_texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("Input Texture"),
-            size: texture_size,
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8Unorm,
-            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-            view_formats: &[],
-        });
+        let need_new_texture = match current_tex_size {
+            Some(ref sz) => sz.width != texture_size.width || sz.height != texture_size.height,
+            None => true,
+        };
+        if need_new_texture {
+            input_texture = Some(device.create_texture(&wgpu::TextureDescriptor {
+                label: Some("Input Texture"),
+                size: texture_size,
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: wgpu::TextureDimension::D2,
+                format: wgpu::TextureFormat::Rgba8Unorm,
+                usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                view_formats: &[],
+            }));
+            input_view = Some(input_texture.as_ref().unwrap().create_view(&wgpu::TextureViewDescriptor::default()));
+            current_tex_size = Some(texture_size);
+        }
+        // Always upload new image data
         queue.write_texture(
             wgpu::TexelCopyTextureInfo {
-                texture: &input_texture,
+                texture: input_texture.as_ref().unwrap(),
                 mip_level: 0,
                 origin: wgpu::Origin3d::ZERO,
                 aspect: wgpu::TextureAspect::All,
@@ -134,7 +146,6 @@ fn main() {
             },
             texture_size,
         );
-        let input_view = input_texture.create_view(&wgpu::TextureViewDescriptor::default());
         for &scale in scales {
             let target_w = (width as f32 * scale) as u32;
             let target_h = (height as f32 * scale) as u32;
@@ -146,7 +157,7 @@ fn main() {
                 &device,
                 &queue,
                 &pipeline_setup.pipeline,
-                &input_view,
+                input_view.as_ref().unwrap(),
                 &sampler,
                 width,
                 height,

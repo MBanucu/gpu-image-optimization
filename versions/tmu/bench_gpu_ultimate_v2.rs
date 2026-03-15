@@ -10,7 +10,6 @@ mod bench;
 use image_utils::load_jpeg_as_rgba;
 use pipeline::setup_pipeline;
 use bench::run_benchmark;
-use wgpu::util::DeviceExt;
 
 fn main() {
     let args = Args::parse();
@@ -62,10 +61,11 @@ fn main() {
 
     // Find the largest needed output buffer size
     let mut max_output_bytes = 0u64;
+    use image_utils::load_jpeg_header;
     for input_path in input_files {
-        let loaded = load_jpeg_as_rgba(input_path);
-        let width = loaded.width;
-        let height = loaded.height;
+        let header = load_jpeg_header(input_path);
+        let width = header.width;
+        let height = header.height;
         for &scale in scales {
             let target_w = (width as f32 * scale) as u32;
             let target_h = (height as f32 * scale) as u32;
